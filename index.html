@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IronLogz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --dark: #1a1f2e;
+            --mid: #2d3548;
+            --accent: #e8534a;
+            --accent2: #f4a24d;
+            --light: #f4f4f4;
+            --muted: #8892a4;
+            --card-bg: #ffffff;
+            --border: #e4e8ef;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: var(--dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+            height: 58px;
+            z-index: 200;
+        }
+
+        .nav-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 26px;
+            letter-spacing: 4px;
+            color: white;
+        }
+
+        .nav-logo span { color: var(--accent); }
+
+        .nav-links { display: flex; gap: 4px; }
+
+        .nav-btn {
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            padding: 7px 16px;
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover { color: white; background: rgba(255,255,255,0.08); }
+        .nav-btn.active { background: var(--accent); color: white; }
+
+        /* PAGES */
+        .page { display: none; padding: 80px 24px 40px; max-width: 680px; margin: 0 auto; }
+        .page.active { display: block; }
+
+        /* HERO CARD */
+        .hero-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px 36px;
+            box-shadow: 0 8px 40px rgba(26,31,46,0.10);
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 64px;
+            letter-spacing: 5px;
+            line-height: 1;
+            color: var(--dark);
+        }
+
+        h1 span { color: var(--accent); }
+
+        .tagline {
+            font-size: 14px;
+            color: var(--muted);
+            margin: 10px 0 28px;
+            line-height: 1.6;
+        }
+
+        .underline {
+            width: 48px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+            margin-bottom: 14px;
+        }
+
+        /* STATS ROW */
+        .stats {
+            display: flex;
+            gap: 0;
+            border-top: 1px solid var(--border);
+            margin-top: 36px;
+            padding-top: 28px;
+        }
+
+        .stat {
+            flex: 1;
+            text-align: center;
+            padding: 0 8px;
+        }
+
+        .stat + .stat { border-left: 1px solid var(--border); }
+
+        .stat-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 36px;
+            letter-spacing: 2px;
+            color: var(--dark);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* PRIMARY BUTTON */
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.25s;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #d44740;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(232,83,74,0.35);
+        }
+
+        .btn-cancel {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 14px 20px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-cancel:hover { background: var(--light); color: var(--dark); }
+
+        .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-row .btn-primary { flex: 1; }
+
+        /* MODAL OVERLAY */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(26,31,46,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 36px 32px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 24px 80px rgba(26,31,46,0.25);
+            animation: slideUp 0.25s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 32px;
+            letter-spacing: 3px;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        /* STEP INDICATOR */
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .step-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: all 0.3s;
+        }
+
+        .step-dot.active { background: var(--accent); width: 24px; border-radius: 4px; }
+        .step-dot.done { background: var(--accent); opacity: 0.4; }
+
+        /* BODY PART GRID */
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .category-card {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            background: white;
+        }
+
+        .category-card:hover { border-color: var(--accent); background: #fff8f7; }
+        .category-card.selected { border-color: var(--accent); background: #fff8f7; }
+
+        .category-icon { font-size: 28px; margin-bottom: 8px; }
+        .category-name { font-size: 13px; font-weight: 700; color: var(--dark); letter-spacing: 0.5px; }
+        .category-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+        /* MUSCLE CHIPS */
+        .muscle-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .muscle-chip {
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            color: var(--dark);
+        }
+
+        .muscle-chip:hover { border-color: var(--accent); color: var(--accent); }
+        .muscle-chip.selected { border-color: var(--accent); background: var(--accent); color: white; }
+
+        /* FORM FIELDS */
+        .form-group { margin-bottom: 14px; }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            transition: border 0.2s;
+            background: #fafafa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+        }
+
+        .input-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+        /* WORKOUT LIST */
+        .workout-list { margin-top: 32px; }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+
+        .workout-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: box-shadow 0.2s;
+        }
+
+        .workout-card:hover { box-shadow: 0 4px 16px rgba(26,31,46,0.08); }
+
+        .card-muscle-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 3px 9px;
+            border-radius: 20px;
+            margin-bottom: 6px;
+        }
+
+        .exercise-name { font-size: 15px; font-weight: 700; color: var(--dark); }
+
+        .exercise-details { font-size: 12px; color: var(--muted); margin: 3px 0 0; }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #ccc;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+
+        .delete-btn:hover { color: var(--accent); background: #fff0ef; }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+        /* HISTORY GROUP HEADERS */
+        .day-group { margin-bottom: 24px; }
+
+        .day-header {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* PROGRESS PAGE */
+        .progress-filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .filter-chip {
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: white;
+            color: var(--muted);
+            transition: all 0.2s;
+        }
+
+        .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
+        .filter-chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 16px rgba(26,31,46,0.07);
+        }
+
+        .chart-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .chart-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+        canvas { width: 100% !important; }
+
+        /* COLOR TAGS PER CATEGORY */
+        .tag-upper { background: #e8f4ff; color: #3b82f6; }
+        .tag-lower { background: #f0fdf4; color: #22c55e; }
+        .tag-core  { background: #fef9ec; color: #f59e0b; }
+        .tag-full  { background: #fdf4ff; color: #a855f7; }
+
+        /* PAGE TITLE */
+        .page-header { margin-bottom: 28px; }
+        .page-title { font-family: 'Bebas Neue', sans-serif; font-size: 48px; letter-spacing: 4px; color: var(--dark); }
+        .page-title span { color: var(--accent); }
+
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-logo">Iron<span>Logz</span></div>
+    <div class="nav-links">
+        <button class="nav-btn active" onclick="showPage('home', this)">Home</button>
+        <button class="nav-btn" onclick="showPage('history', this)">History</button>
+        <button class="nav-btn" onclick="showPage('progress', this)">Progress</button>
+    </div>
+</nav>
+
+<!-- LOG WORKOUT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+
+        <!-- STEP INDICATOR -->
+        <div class="step-indicator">
+            <div class="step-dot active" id="dot1"></div>
+            <div class="step-dot" id="dot2"></div>
+            <div class="step-dot" id="dot3"></div>
+        </div>
+
+        <!-- STEP 1: CATEGORY -->
+        <div id="step1">
+            <div class="modal-title">Choose Area</div>
+            <div class="modal-subtitle">What part of your body are you training?</div>
+            <div class="category-grid">
+                <div class="category-card" onclick="selectCategory('upper')">
+                    <div class="category-icon">💪</div>
+                    <div class="category-name">Upper Body</div>
+                    <div class="category-sub">Chest, back, arms, shoulders</div>
+                </div>
+                <div class="category-card" onclick="selectCategory('lower')">
+                    <div class="category-icon">🦵</div>
+                    <div class="category-name">Lower Body</div>
+                    <div class="category-sub">Quads, hamstrings, glutes, calves</div>
+                </div>
+                <div class="category-card" onclick="selectCategory('core')">
+                    <div class="category-icon">🔥</div>
+                    <div class="category-name">Core</div>
+                    <div class="category-sub">Abs, obliques, lower back</div>
+                </div>
+                <div class="category-card" onclick="selectCategory('full')">
+                    <div class="category-icon">⚡</div>
+                    <div class="category-name">Full Body / Cardio</div>
+                    <div class="category-sub">Compound lifts, conditioning</div>
+                </div>
+            </div>
+            <div class="btn-row" style="margin-top:20px">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- STEP 2: MUSCLE GROUP -->
+        <div id="step2" style="display:none">
+            <div class="modal-title">Muscle Group</div>
+            <div class="modal-subtitle" id="step2Sub">Pick the specific muscle(s) you're targeting</div>
+            <div class="muscle-chips" id="muscleChips"></div>
+            <div class="btn-row">
+                <button class="btn-cancel" onclick="goStep(1)">← Back</button>
+                <button class="btn-primary" id="step2Next" onclick="goStep(3)" disabled style="opacity:0.4">Next →</button>
+            </div>
+        </div>
+
+        <!-- STEP 3: EXERCISE DETAILS -->
+        <div id="step3" style="display:none">
+            <div class="modal-title">Log Exercise</div>
+            <div class="modal-subtitle" id="step3Sub"></div>
+            <div class="form-group">
+                <label>Exercise Name</label>
+                <input type="text" id="exerciseName" placeholder="e.g. Bench Press">
+            </div>
+            <div class="input-row">
+                <div class="form-group">
+                    <label>Sets</label>
+                    <input type="number" id="sets" placeholder="3" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Reps</label>
+                    <input type="number" id="reps" placeholder="8" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Weight (lbs)</label>
+                    <input type="number" id="weight" placeholder="135" min="0">
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="btn-cancel" onclick="goStep(2)">← Back</button>
+                <button class="btn-primary" onclick="saveWorkout()">Save ✓</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+    <div class="page-header">
+        <div class="page-title">Iron<span>Logz</span></div>
+        <p style="font-size:14px;color:var(--muted);margin-top:4px;">Track your lifts. Own your progress.</p>
+    </div>
+
+    <div class="hero-card">
+        <button class="btn-primary" onclick="openModal()" style="margin-bottom:0">+ Log a Workout</button>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-num" id="workoutCount">0</div>
+                <div class="stat-label">Exercises</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num" id="prCount">0</div>
+                <div class="stat-label">PRs</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num" id="streakCount">0</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="workout-list" id="homeWorkoutList"></div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div class="page" id="page-history">
+    <div class="page-header">
+        <div class="page-title">History</div>
+    </div>
+    <div id="historyContent"></div>
+</div>
+
+<!-- PROGRESS PAGE -->
+<div class="page" id="page-progress">
+    <div class="page-header">
+        <div class="page-title">Progress</div>
+    </div>
+
+    <div class="hero-card" style="margin-bottom:24px">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:12px;">Filter by Exercise</div>
+        <div class="progress-filters" id="progressFilters">
+            <span style="font-size:13px;color:var(--muted)">Log workouts to see progress charts.</span>
+        </div>
+    </div>
+
+    <div id="chartsContainer"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+let workouts = JSON.parse(localStorage.getItem('ironlogz_workouts')) || [];
+let currentStep = 1;
+let selectedCategory = null;
+let selectedMuscle = null;
+
+const MUSCLES = {
+    upper: ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Forearms'],
+    lower: ['Quads', 'Hamstrings', 'Glutes', 'Calves', 'Hip Flexors'],
+    core:  ['Abs', 'Obliques', 'Lower Back', 'Transverse Abdominis'],
+    full:  ['Full Body', 'Cardio', 'Olympic Lifts', 'HIIT']
+};
+
+const CAT_LABELS = { upper: 'Upper Body', lower: 'Lower Body', core: 'Core', full: 'Full Body/Cardio' };
+const CAT_ICONS  = { upper: '💪', lower: '🦵', core: '🔥', full: '⚡' };
+const CAT_TAGS   = { upper: 'tag-upper', lower: 'tag-lower', core: 'tag-core', full: 'tag-full' };
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+function openModal() {
+    document.getElementById('modalOverlay').classList.add('open');
+    goStep(1);
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    selectedCategory = null;
+    selectedMuscle = null;
+}
+
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+function goStep(n) {
+    currentStep = n;
+    [1,2,3].forEach(i => {
+        document.getElementById('step'+i).style.display = i === n ? 'block' : 'none';
+        const dot = document.getElementById('dot'+i);
+        dot.className = 'step-dot' + (i < n ? ' done' : i === n ? ' active' : '');
+    });
+}
+
+function selectCategory(cat) {
+    selectedCategory = cat;
+    selectedMuscle = null;
+
+    // Populate muscle chips
+    const chips = document.getElementById('muscleChips');
+    chips.innerHTML = MUSCLES[cat].map(m => `
+        <div class="muscle-chip" onclick="selectMuscle(this, '${m}')">${m}</div>
+    `).join('');
+
+    document.getElementById('step2Sub').textContent = `${CAT_ICONS[cat]} ${CAT_LABELS[cat]} — pick your muscle`;
+    const btn = document.getElementById('step2Next');
+    btn.disabled = true;
+    btn.style.opacity = '0.4';
+
+    goStep(2);
+}
+
+function selectMuscle(el, muscle) {
+    document.querySelectorAll('.muscle-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMuscle = muscle;
+
+    const btn = document.getElementById('step2Next');
+    btn.disabled = false;
+    btn.style.opacity = '1';
+}
+
+
+const origGoStep = goStep;
+function goStep(n) {
+    if (n === 3 && selectedMuscle) {
+        document.getElementById('step3Sub').textContent =
+            `${CAT_ICONS[selectedCategory]} ${selectedMuscle} — fill in the details`;
+    }
+    currentStep = n;
+    [1,2,3].forEach(i => {
+        document.getElementById('step'+i).style.display = i === n ? 'block' : 'none';
+        const dot = document.getElementById('dot'+i);
+        dot.className = 'step-dot' + (i < n ? ' done' : i === n ? ' active' : '');
+    });
+}
+
+
+function saveWorkout() {
+    const exercise = document.getElementById('exerciseName').value.trim();
+    const sets = parseInt(document.getElementById('sets').value);
+    const reps = parseInt(document.getElementById('reps').value);
+    const weight = parseFloat(document.getElementById('weight').value);
+
+    if (!exercise || !sets || !reps || isNaN(weight)) {
+        alert('Please fill in all fields!');
+        return;
+    }
+
+    const workout = {
+        id: Date.now(),
+        exercise,
+        sets, reps, weight,
+        category: selectedCategory,
+        muscle: selectedMuscle,
+        date: new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}),
+        dateKey: new Date().toDateString(),
+        time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+    };
+
+    workouts.unshift(workout);
+    localStorage.setItem('ironlogz_workouts', JSON.stringify(workouts));
+
+    closeModal();
+    ['exerciseName','sets','reps','weight'].forEach(id => document.getElementById(id).value = '');
+    renderAll();
+}
+
+// ─── DELETE ───────────────────────────────────────────────────────────────────
+function deleteWorkout(id) {
+    workouts = workouts.filter(w => w.id !== id);
+    localStorage.setItem('ironlogz_workouts', JSON.stringify(workouts));
+    renderAll();
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderAll() {
+    renderStats();
+    renderHome();
+    renderHistory();
+    renderProgress();
+}
+
+function renderStats() {
+    document.getElementById('workoutCount').textContent = workouts.length;
+
+    // PRs: highest weight per exercise
+    const prs = {};
+    workouts.forEach(w => {
+        if (!prs[w.exercise] || w.weight > prs[w.exercise]) prs[w.exercise] = w.weight;
+    });
+    document.getElementById('prCount').textContent = Object.keys(prs).length;
+
+    // Streak: consecutive days with at least one workout
+    const days = [...new Set(workouts.map(w => w.dateKey))];
+    let streak = 0;
+    const today = new Date().toDateString();
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (days.includes(today) || days.includes(yesterday)) {
+        let check = days.includes(today) ? new Date() : new Date(Date.now() - 86400000);
+        while (days.includes(check.toDateString())) {
+            streak++;
+            check = new Date(check - 86400000);
+        }
+    }
+    document.getElementById('streakCount').textContent = streak;
+}
+
+function workoutCardHTML(w) {
+    const tagClass = CAT_TAGS[w.category] || 'tag-full';
+    const icon = CAT_ICONS[w.category] || '🏋️';
+    return `
+        <div class="workout-card">
+            <div>
+                <div class="card-muscle-tag ${tagClass}">${icon} ${w.muscle || w.category}</div>
+                <div class="exercise-name">${w.exercise}</div>
+                <p class="exercise-details">${w.sets} sets × ${w.reps} reps @ ${w.weight} lbs · ${w.time}</p>
+            </div>
+            <button class="delete-btn" onclick="deleteWorkout(${w.id})">✕</button>
+        </div>
+    `;
+}
+
+function renderHome() {
+    const container = document.getElementById('homeWorkoutList');
+    if (workouts.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+    const recent = workouts.slice(0, 5);
+    container.innerHTML = `
+        <div class="section-label">Recent Workouts</div>
+        ${recent.map(workoutCardHTML).join('')}
+        ${workouts.length > 5 ? `<p style="text-align:center;font-size:13px;color:var(--muted);margin-top:8px">+ ${workouts.length - 5} more in History</p>` : ''}
+    `;
+}
+
+function renderHistory() {
+    const container = document.getElementById('historyContent');
+    if (workouts.length === 0) {
+        container.innerHTML = `
+            <div class="hero-card">
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    No workouts yet. Log one on the Home page!
+                </div>
+            </div>`;
+        return;
+    }
+
+    // Group by date
+    const groups = {};
+    workouts.forEach(w => {
+        if (!groups[w.dateKey]) groups[w.dateKey] = [];
+        groups[w.dateKey].push(w);
+    });
+
+    container.innerHTML = Object.entries(groups).map(([dk, ws]) => `
+        <div class="day-group">
+            <div class="day-header">
+                <span>${ws[0].date}</span>
+                <span>${ws.length} exercise${ws.length > 1 ? 's' : ''}</span>
+            </div>
+            ${ws.map(workoutCardHTML).join('')}
+        </div>
+    `).join('');
+}
+
+// ─── PROGRESS CHARTS ──────────────────────────────────────────────────────────
+let activeChartFilter = 'all';
+let chartInstances = {};
+
+function renderProgress() {
+    const filtersEl = document.getElementById('progressFilters');
+    const chartsEl = document.getElementById('chartsContainer');
+
+    if (workouts.length === 0) {
+        filtersEl.innerHTML = '<span style="font-size:13px;color:var(--muted)">Log workouts to see progress charts.</span>';
+        chartsEl.innerHTML = '';
+        return;
+    }
+
+    // Unique exercises
+    const exercises = [...new Set(workouts.map(w => w.exercise))];
+
+    // Filters
+    const categories = [...new Set(workouts.map(w => w.category))];
+    const filterOptions = [{ key: 'all', label: 'All' },
+        ...categories.map(c => ({ key: c, label: CAT_LABELS[c] || c }))
+    ];
+
+    filtersEl.innerHTML = filterOptions.map(f => `
+        <div class="filter-chip ${f.key === activeChartFilter ? 'active' : ''}"
+             onclick="setChartFilter('${f.key}')">${f.label}</div>
+    `).join('');
+
+    // Filter exercises
+    const filtered = activeChartFilter === 'all'
+        ? exercises
+        : [...new Set(workouts.filter(w => w.category === activeChartFilter).map(w => w.exercise))];
+
+    // Destroy old charts
+    Object.values(chartInstances).forEach(c => c.destroy());
+    chartInstances = {};
+
+    if (filtered.length === 0) {
+        chartsEl.innerHTML = `<div class="hero-card"><div class="empty-state"><div class="empty-icon">📊</div>No exercises in this category yet.</div></div>`;
+        return;
+    }
+
+    chartsEl.innerHTML = filtered.map(ex => `
+        <div class="chart-card">
+            <div class="chart-title">${ex}</div>
+            <div class="chart-sub">Weight over time (lbs)</div>
+            <canvas id="chart_${ex.replace(/\s+/g,'_')}"></canvas>
+        </div>
+    `).join('');
+
+    filtered.forEach(ex => {
+        const data = workouts.filter(w => w.exercise === ex).reverse();
+        if (data.length < 1) return;
+
+        const cat = data[0].category;
+        const colorMap = { upper: '#3b82f6', lower: '#22c55e', core: '#f59e0b', full: '#a855f7' };
+        const color = colorMap[cat] || '#e8534a';
+
+        const canvasId = 'chart_' + ex.replace(/\s+/g,'_');
+        const ctx = document.getElementById(canvasId)?.getContext('2d');
+        if (!ctx) return;
+
+        chartInstances[ex] = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(w => w.date),
+                datasets: [{
+                    label: 'Weight (lbs)',
+                    data: data.map(w => w.weight),
+                    borderColor: color,
+                    backgroundColor: color + '18',
+                    tension: 0.4,
+                    pointBackgroundColor: color,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    borderWidth: 2.5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `${ctx.parsed.y} lbs · ${data[ctx.dataIndex].sets}×${data[ctx.dataIndex].reps}`
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#8892a4' } },
+                    y: { grid: { color: '#f0f0f0' }, ticks: { font: { size: 11 }, color: '#8892a4' }, beginAtZero: false }
+                }
+            }
+        });
+    });
+}
+
+function setChartFilter(key) {
+    activeChartFilter = key;
+    renderProgress();
+}
+
+// ─── PAGE NAV ─────────────────────────────────────────────────────────────────
+function showPage(pageId, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    btn.classList.add('active');
+    if (pageId === 'history') renderHistory();
+    if (pageId === 'progress') renderProgress();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
