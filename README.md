@@ -4,7 +4,7 @@ A workout tracking web app I built to log exercises, track weight progression, a
 
 **Live demo:** https://functro123.github.io/ironlogz
 
----
+
 
 ## What it does
 
@@ -17,9 +17,9 @@ A workout tracking web app I built to log exercises, track weight progression, a
 
 ## How I built it
 
-Vanilla HTML, CSS, and JavaScript — no frameworks. I wanted to get comfortable with the fundamentals before jumping into React. Chart.js handles the progress charts.
+Vanilla HTML, CSS, and JavaScript
 
-The logging flow is a 3-step modal: pick a body area → pick the muscle group → fill in the exercise details. Took a few iterations to get the UX feeling natural.
+The logging flow is a 3-step modal: pick a body area, pick the muscle group,  fill in the exercise details. Took a few iterations to get the UX feeling natural.
 
 ## What I'd add next
 
@@ -31,12 +31,5 @@ The logging flow is a 3-step modal: pick a body area → pick the muscle group �
 
 It's a single HTML file so there's no build step:
 
-```bash
-git clone https://github.com/functro123/ironlogz.git
-cd ironlogz
-# open index.html in your browser, or use Live Server in VS Code
-```
-
----
 
 Built by [@functro123](https://github.com/functro123)
